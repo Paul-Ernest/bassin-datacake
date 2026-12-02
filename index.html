@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -156,7 +155,6 @@ h1{font-size:clamp(28px,4vw,44px);margin:0}
  background:#182538;
  border:1px solid white;
  box-shadow:0 0 2px #fff
-
 }
 
 .poisson-nageoire{
@@ -241,6 +239,12 @@ h1{font-size:clamp(28px,4vw,44px);margin:0}
 
 .cards{display:grid;gap:14px}
 
+.cards-row{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:14px
+}
+
 .card{
  padding:23px;
  border:1px solid #273950;
@@ -255,6 +259,10 @@ h1{font-size:clamp(28px,4vw,44px);margin:0}
  font-weight:bold;
  margin-top:10px;
  letter-spacing:.3px
+}
+
+.cards-row .value{
+ font-size:clamp(24px,3vw,34px);
 }
 
 .bar{
@@ -345,6 +353,18 @@ footer{
    <div class="bar"><div id="bar"></div></div>
   </div>
 
+  <div class="cards-row">
+   <div class="card">
+    <div class="label">🌡️ Température</div>
+    <div class="value" id="temperature">-- °C</div>
+   </div>
+
+   <div class="card">
+    <div class="label">💦 Humidité</div>
+    <div class="value" id="humidite">-- %</div>
+   </div>
+  </div>
+
   <div class="card">
    <div class="label">◉ Niveau de remplissage</div>
    <div class="value" id="pct">-- %</div>
@@ -374,13 +394,13 @@ function positionnerPoisson(pourcentage) {
   poisson.style.top = Math.min(88, haut) + "%";
 }
 
-function afficherNiveau(valeur){
- const litres = Math.max(0, Math.min(CAPACITE, Number(valeur)));
+function afficherDonnees(valeurLitres, temp, hum){
+ const litres = Math.max(0, Math.min(CAPACITE, Number(valeurLitres)));
 
  if(!Number.isFinite(litres)) return;
 
  const p = litres / CAPACITE * 100;
-positionnerPoisson(p);
+ positionnerPoisson(p);
  document.getElementById("water").style.height = p + "%";
 
  document.getElementById("litres").textContent =
@@ -390,6 +410,18 @@ positionnerPoisson(p);
   p.toLocaleString("fr-CA",{maximumFractionDigits:1}) + " %";
 
  document.getElementById("bar").style.width = p + "%";
+
+ const tempNum = Number(temp);
+ if (temp !== null && temp !== undefined && Number.isFinite(tempNum)) {
+  document.getElementById("temperature").textContent =
+   tempNum.toLocaleString("fr-CA", {minimumFractionDigits: 1, maximumFractionDigits: 1}) + " °C";
+ }
+
+ const humNum = Number(hum);
+ if (hum !== null && hum !== undefined && Number.isFinite(humNum)) {
+  document.getElementById("humidite").textContent =
+   humNum.toLocaleString("fr-CA", {minimumFractionDigits: 1, maximumFractionDigits: 1}) + " %";
+ }
 
  document.getElementById("updated").textContent =
   "Dernière mise à jour : " +
@@ -412,7 +444,7 @@ async function actualiserNiveau(){
   }
 
   const litresTotal = litresCapteur * 2.257;
-  afficherNiveau(litresTotal);
+  afficherDonnees(litresTotal, donnees.temperature, donnees.humidite);
 
  }catch(erreur){
   console.error("Erreur de lecture du bassin :",erreur);
